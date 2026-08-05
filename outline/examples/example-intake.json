@@ -1,0 +1,72 @@
+{
+  "company": {
+    "entity_id": "example_001",
+    "legal_name": "Example Company Pvt Ltd",
+    "trading_name": "Example Co",
+    "reporting_currency": "INR",
+    "reporting_unit": "lakhs",
+    "fiscal_year_start_month": 4,
+    "as_of_date": "2026-08-05",
+    "industry": "Business software"
+  },
+  "sections": {
+    "executive_summary": {
+      "mission": "Make financial planning more auditable for growing businesses.",
+      "traction_highlights": [
+        {
+          "name": "Paying customers",
+          "value": 24,
+          "unit": "customers",
+          "period": "2026-07"
+        }
+      ]
+    },
+    "business_model": {
+      "revenue_streams": [
+        {
+          "name": "Annual subscription",
+          "pricing_basis": "per organisation per year",
+          "recurring": true,
+          "gross_margin_percent": 82
+        }
+      ]
+    },
+    "forecast_and_scenarios": {
+      "forecast_horizon_months": 24,
+      "forecast_frequency": "monthly",
+      "base_case": {
+        "annual_revenue_growth_rate": 0.12,
+        "annual_line_item_assumptions": {
+          "interest_finance_cost_amount": 24.0
+        },
+        "assumption_sources": [
+          {
+            "name": "Board-approved FY27 operating plan",
+            "published_on": "2026-08-01"
+          }
+        ]
+      },
+      "conservative_case": {
+        "annual_revenue_growth_rate": 0.02
+      },
+      "aggressive_case": {
+        "annual_revenue_growth_rate": 0.24
+      },
+      "approval_status": "reviewed"
+    },
+    "risks_and_mitigations": {
+      "risks": [
+        {
+          "id": "R-01",
+          "category": "market",
+          "description": "Customer acquisition may take longer than planned.",
+          "likelihood": "medium",
+          "impact": "high",
+          "mitigation": "Diversify acquisition channels and review conversion weekly.",
+          "owner": "Commercial lead"
+        }
+      ]
+    }
+  },
+  "submission_notes": "Example data only; replace with reviewed evidence."
+}

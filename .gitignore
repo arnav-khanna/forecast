@@ -1,0 +1,30 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+dist/
+build/
+outputs/
+parser/output/
+*.log
+.DS_Store
+
+# Local web-dashboard dependencies, transient sessions, and generated output.
+node_modules/
+.next/
+.vinext/
+.wrangler/
+website/data/
+website/dist/
+website/coverage/
+
+# Financial source material is frequently confidential. Track only deliberately
+# selected, non-confidential fixtures.
+*.xlsx
+*.xls
+!parser/template/*.xlsx
+!parser/input/MIS_Filled_Sample.xlsx

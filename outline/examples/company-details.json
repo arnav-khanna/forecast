@@ -1,0 +1,20 @@
+{
+  "company": {
+    "trading_name": "Acme Retail",
+    "industry": "Speciality retail",
+    "headquarters": "Mumbai, India",
+    "website": "https://example.com"
+  },
+  "sections": {
+    "executive_summary": {
+      "mission": "Make specialist products easy to discover and buy.",
+      "customer_problem": "Customers lack a reliable, convenient specialist retailer.",
+      "solution_summary": "A curated omnichannel retail experience."
+    },
+    "company_overview": {
+      "business_stage": "growth",
+      "industry": "Speciality retail"
+    }
+  },
+  "submission_notes": "Add only evidence-backed business-plan information. The pipeline will add forecast output and its source traceability."
+}

@@ -1,0 +1,41 @@
+name: Bug report
+description: Report a reproducible problem in the parser or forecasting engine.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not attach confidential workbooks, forecast outputs, credentials, or personal data.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the observed and expected behaviour.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Provide a non-confidential command, fixture description, and relevant error output.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Financial or data impact
+      description: State whether this affects units, fiscal periods, accounting reconciliation, scenarios, or data lineage.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Parser
+        - History merge
+        - Forecast model
+        - Workbook/JSON export
+        - Documentation
+        - Other
+    validations:
+      required: true

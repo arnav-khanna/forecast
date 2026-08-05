@@ -1,0 +1,26 @@
+name: Feature request
+description: Propose a focused, auditable improvement.
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: Describe the user need or workflow limitation.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: Explain the expected inputs, outputs, and model or accounting implications.
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification approach
+      description: Suggest tests, checks, or non-confidential fixtures that would establish correctness.
+    validations:
+      required: true
