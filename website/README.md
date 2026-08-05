@@ -107,3 +107,14 @@ npm test
 The Python processing service uses only the standard library and the existing
 `outline`/`model` packages. It accepts only `.xlsx` uploads, validates file and
 cell edit requests, and keeps all local state Git-ignored.
+
+## Community and support
+
+Repository-wide architecture and development guidance lives in
+[docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) and
+[docs/DEVELOPMENT.md](../docs/DEVELOPMENT.md). Before contributing, read
+[CONTRIBUTING.md](../CONTRIBUTING.md), [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md),
+and [SECURITY.md](../SECURITY.md). Use [SUPPORT.md](../SUPPORT.md) for help and
+never share confidential MIS files, credentials, or personal data publicly.
+
+This dashboard is distributed under the repository [MIT License](../LICENSE).

@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible problem in the parser or forecasting engine.
+description: Report a reproducible problem in any Forecast Studio component.
 title: "[Bug]: "
 labels: [bug]
 body:
@@ -34,6 +34,8 @@ body:
         - Parser
         - History merge
         - Forecast model
+        - Business Plan API
+        - Dashboard
         - Workbook/JSON export
         - Documentation
         - Other

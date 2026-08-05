@@ -489,9 +489,10 @@ See [formal_check.md](formal_check.md) for the recorded verification evidence.
 - [PLAN.md](PLAN.md) — architecture, phases, invariants, and acceptance gates.
 - [formal_check.md](formal_check.md) — requirement-to-test verification dossier.
 - [changelog.md](changelog.md) — complete implementation history.
-- [CONTRIBUTING.md](CONTRIBUTING.md) — contribution requirements.
-- [SECURITY.md](SECURITY.md) — private vulnerability and data-handling policy.
-- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — community participation standards.
+- [Repository development guide](../docs/DEVELOPMENT.md) — setup and verification.
+- [Contribution requirements](../CONTRIBUTING.md) — pull-request expectations.
+- [Security policy](../SECURITY.md) — private vulnerability and data-handling policy.
+- [Code of Conduct](../CODE_OF_CONDUCT.md) — community participation standards.
 
 ## Limitations
 
@@ -517,9 +518,8 @@ See [formal_check.md](formal_check.md) for the recorded verification evidence.
 Contributions must include tests and preserve entity isolation, source lineage,
 blank-versus-zero semantics, and dependency reconstruction. Never publish
 confidential workbooks or forecast outputs in public issues. See
-[CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+[CONTRIBUTING.md](../CONTRIBUTING.md) and [SECURITY.md](../SECURITY.md).
 
 ## License
 
-No license has been selected. All rights are reserved until the repository
-owner adds one.
+This component is distributed under the repository [MIT License](../LICENSE).

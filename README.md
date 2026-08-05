@@ -1,30 +1,33 @@
-# Prediction Model
+# Forecast Studio
 
-An auditable financial-forecasting project for monthly Profit & Loss workbooks.
-It pairs a structured XLSX-to-JSON parser with a dependency-aware forecasting
-engine that forecasts reported inputs and reconstructs calculated financial
-rows from their accounting formulas.
+[![CI](https://github.com/arnav-khanna/forecast/actions/workflows/ci.yml/badge.svg)](https://github.com/arnav-khanna/forecast/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-## Repository layout
+Forecast Studio is a local-first, auditable financial-planning platform. It
+converts structured MIS workbooks into a finance-ready data model, produces a
+dependency-aware monthly forecast, and presents the result through a business
+plan API and browser dashboard.
 
-```text
-prediction_model/
-├── parser/                 # XLSX → finance-ready JSON extraction
-│   ├── mis_to_json.py
-│   ├── input/              # Local input examples; do not publish confidential data
-│   └── README.md
-├── model/                  # Financial Forecasting Engine
-│   ├── financial_forecasting/
-│   ├── tests/
-│   ├── README.md
-│   └── pyproject.toml
-└── .github/                # CI, issue forms, and pull-request template
-```
+The project is designed for traceability rather than black-box prediction:
+reported inputs are forecast; formula-derived financial rows are reconstructed
+from preserved accounting logic; source lineage, checks, assumptions, and
+uncertainty are retained in the output.
+
+## Components
+
+| Component | Purpose | Main documentation |
+| --- | --- | --- |
+| [`parser/`](parser/) | Extracts the standard MIS XLSX format into validated, readable JSON. | [Parser guide](parser/README.md) |
+| [`model/`](model/) | Builds monthly base, conservative, and aggressive forecasts and reconciles accounting formulas. | [Model guide](model/README.md) |
+| [`outline/`](outline/) | Ingests forecast output into a structured business-plan record and API. | [API guide](outline/README.md) |
+| [`website/`](website/) | Provides local workbook editing, business context entry, forecast submission, and decision-ready results. | [Dashboard guide](website/README.md) |
 
 ## Quick start
 
-Use Python 3.9 or newer. The forecasting engine has no runtime third-party
-dependencies.
+### 1. Run a forecast from the command line
+
+Requirements: Python 3.9 or newer. The forecasting engine has no runtime
+third-party Python dependencies.
 
 ```bash
 cd model
@@ -35,28 +38,50 @@ python3 -m financial_forecasting \
   --output-dir outputs
 ```
 
-See the [forecasting-engine documentation](model/README.md) for model design,
-input semantics, scenario policy, output structure, and command-line options.
-See the [parser documentation](parser/README.md) for supported workbook format
-and JSON output.
+### 2. Run the local dashboard
 
-## Quality and safety
+Requirements: Python 3.9+ and Node.js 22.13+.
 
-- Source lineage is retained down to workbook, sheet, row, and cell.
-- Synthetic monthly allocations from annual reports are rejected for monthly
-  forecasting.
-- Forecasted direct inputs are reconciled through workbook formulas; accounting
-  checks do not imply future predictive accuracy.
-- Never commit confidential workbooks, forecast outputs, credentials, or
-  personally identifiable data.
+```bash
+# Terminal 1
+cd website
+python3 dashboard_server.py
+
+# Terminal 2
+cd website
+npm ci
+npm run dev
+```
+
+Open `http://127.0.0.1:3000`. The dashboard communicates only with the local
+processing service; it does not require ChatGPT, the OpenAI API, or external
+AI services.
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md) — data flow, boundaries, and outputs.
+- [Development guide](docs/DEVELOPMENT.md) — setup, verification, and pull-request expectations.
+- [Forecast methodology](website/FORECAST_METHODOLOGY.md) — candidate models, scenarios, guardrails, and limitations.
+- [Changelog](CHANGELOG.md) — repository-level release notes.
+- [Security policy](SECURITY.md) — report vulnerabilities privately.
+
+## Data and forecasting safeguards
+
+- Do not commit confidential workbooks, generated forecasts, credentials, or
+  personally identifiable information.
+- Monthly models reject synthetic monthly allocations derived from annual totals.
+- Forecasts are conditional estimates, not investment advice or a guarantee of
+  future results.
+- Accounting reconciliation demonstrates formula consistency; it does not prove
+  predictive accuracy.
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request.
-Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md). For
-security issues, follow [SECURITY.md](SECURITY.md) rather than opening a public
-issue.
+Please read [CONTRIBUTING.md](CONTRIBUTING.md), follow the
+[Code of Conduct](CODE_OF_CONDUCT.md), and use the GitHub issue and pull-request
+templates. Security issues belong in the private process described in
+[SECURITY.md](SECURITY.md), not public issues.
 
 ## License
 
-This project is released under the [MIT License](LICENSE).
+Forecast Studio is released under the [MIT License](LICENSE).

@@ -177,3 +177,12 @@ python3 -m compileall -q business_plan_api
 ```
 
 The repository-root [license](../LICENSE) applies to this project.
+
+## Community and support
+
+Read the repository [development guide](../docs/DEVELOPMENT.md) before making
+a change. Contributions follow [CONTRIBUTING.md](../CONTRIBUTING.md), public
+participation follows the [Code of Conduct](../CODE_OF_CONDUCT.md), and
+vulnerabilities must be reported through [SECURITY.md](../SECURITY.md). For
+usage help, see [SUPPORT.md](../SUPPORT.md). Never include confidential
+workbooks, local data records, credentials, or personal data in public issues.

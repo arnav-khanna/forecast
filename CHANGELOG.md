@@ -1,0 +1,29 @@
+# Changelog
+
+All notable repository-level changes are documented here. Component-specific
+implementation records remain in `model/changelog.md`, `outline/changelog.md`,
+and `website/changelog.md`.
+
+This project follows the spirit of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- Community documentation covering architecture, development, contribution,
+  support, security, and release notes.
+- Cross-component continuous integration for the parser, forecasting engine,
+  Business Plan API, and dashboard.
+
+### Changed
+
+- Standardised GitHub issue and pull-request guidance around local-first data
+  handling, auditability, and financial-model review.
+
+## [0.1.0] - 2026-08-05
+
+### Added
+
+- MIS XLSX parser, dependency-aware financial forecasting engine, business-plan
+  ingestion API, and local Forecast Studio dashboard.

@@ -134,3 +134,21 @@ This is a template-specific parser, not a generic Excel formula engine. Keep
 the P&L sheet structure and formula patterns consistent with
 `template/MIS.xlsx`. The parser never modifies the source workbook; it only
 reads the file and writes JSON to the selected destination.
+
+## Development and community
+
+Use the non-confidential sample fixture for local smoke tests:
+
+```bash
+python3 mis_to_json.py input/MIS_Filled_Sample.xlsx --output /tmp/parser-output.json
+```
+
+Repository-wide contribution, security, support, and architecture guidance is
+available in the root [development guide](../docs/DEVELOPMENT.md),
+[contribution guide](../CONTRIBUTING.md), [security policy](../SECURITY.md),
+and [architecture](../docs/ARCHITECTURE.md). Do not commit confidential
+workbooks or generated customer data.
+
+## License
+
+This component is distributed under the repository [MIT License](../LICENSE).

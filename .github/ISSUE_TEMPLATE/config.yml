@@ -1,1 +1,8 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Support and documentation
+    url: https://github.com/arnav-khanna/forecast/blob/main/SUPPORT.md
+    about: Start with the component documentation and support guide.
+  - name: Security vulnerability
+    url: https://github.com/arnav-khanna/forecast/security/advisories/new
+    about: Report vulnerabilities privately; do not open a public issue.
