@@ -20,6 +20,8 @@ and uses [Semantic Versioning](https://semver.org/).
 
 - Standardised GitHub issue and pull-request guidance around local-first data
   handling, auditability, and financial-model review.
+- Corrected the Python CI fixture path so the forecasting tests receive the
+  parser JSON they are designed to validate.
 
 ## [0.1.0] - 2026-08-05
 

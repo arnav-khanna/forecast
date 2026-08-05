@@ -12,7 +12,7 @@ Run the following from the repository root.
 
 ```bash
 # Parser smoke test
-python3 parser/mis_to_json.py parser/input/MIS_Filled_Sample.xlsx --output /tmp/forecast-studio-parser.json
+python3 parser/mis_to_json.py parser/input/MIS_Filled_Sample.xlsx --output parser/output/output.json
 
 # Forecasting engine tests
 (cd model && python3 -m unittest discover -s tests -v)
