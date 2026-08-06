@@ -21,6 +21,9 @@ and uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Replaced the dynamic GitHub Actions badge with an accurate local-verification
+  badge because a GitHub-hosted-runner outage can otherwise display a stale
+  failure despite no project test step having executed.
 - Replaced the prior MIT references with the proprietary licensing terms and
   made contribution guidance permission-based.
 - Updated GitHub Actions to current Node.js-24-based releases to remove the

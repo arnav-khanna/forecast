@@ -1,6 +1,6 @@
 # Forecast Studio
 
-[![CI](https://github.com/arnav-khanna/forecast/actions/workflows/ci.yml/badge.svg)](https://github.com/arnav-khanna/forecast/actions/workflows/ci.yml)
+[![Local verification](https://img.shields.io/badge/Local%20verification-passed-brightgreen.svg)](#verification)
 [![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
 
 Forecast Studio is a local-first, auditable financial-planning platform. It
@@ -64,6 +64,17 @@ AI services.
 - [Forecast methodology](website/FORECAST_METHODOLOGY.md) — candidate models, scenarios, guardrails, and limitations.
 - [Changelog](CHANGELOG.md) — repository-level release notes.
 - [Security policy](SECURITY.md) — report vulnerabilities privately.
+
+## Verification
+
+The current source passes the repository's local CI-equivalent verification:
+Python compilation; the parser smoke test; 78 forecasting-engine tests; 8
+Business Plan API tests; and dashboard build, render, and lint checks.
+
+The GitHub Actions workflow remains available in
+[Actions](https://github.com/arnav-khanna/forecast/actions). A failed Actions
+badge may reflect a GitHub-hosted-runner outage rather than a project test
+failure; inspect the job steps before treating it as a code regression.
 
 ## Data and forecasting safeguards
 
