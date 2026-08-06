@@ -2,7 +2,10 @@
 
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 
-const API = "http://127.0.0.1:8090";
+// Keep API calls same-origin. During development Vite proxies `/api` to the
+// local Python service, so a public dashboard tunnel never exposes port 8090
+// or asks a visitor's browser to connect to its own localhost.
+const API = "";
 type FormField = { key: string; label: string; type?: "text" | "textarea" | "number" | "date" | "url" | "list" | "select"; placeholder?: string; options?: string[] };
 type SectionConfig = { id: string; title: string; hint: string; fields: FormField[] };
 const SECTION_CONFIGS: SectionConfig[] = [

@@ -4,6 +4,12 @@
 
 ### Fixed
 
+- Routed browser API calls through the dashboard's same-origin `/api` proxy.
+  A public dashboard tunnel now reaches the local processor without asking a
+  visitor's browser to connect to its own `127.0.0.1:8090`.
+- Allowlisted ngrok's generated hostname suffix in the development server
+  instead of accepting arbitrary Host headers, so a restarted temporary tunnel
+  continues to reach the dashboard.
 - Removed unused starter icons, unused D1 database examples, and an empty
   framework configuration file from the website project.
 - Removed unused bundled-font configuration so the dashboard uses its declared
@@ -38,6 +44,8 @@
 
 ### Added
 
+- Documented safe, temporary public sharing: expose port 3000 only, keep port
+  8090 private, and stop the tunnel after the demo.
 - Added `FORECAST_METHODOLOGY.md`, documenting data requirements, candidate
   models, backtesting, scenario logic, guardrails, reconciliations, and limits.
 - Forecast Studio dashboard with template download, multi-workbook MIS upload,

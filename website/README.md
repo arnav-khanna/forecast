@@ -5,9 +5,9 @@ in this repository:
 
 `MIS workbook(s) → parser + forecasting model → Excel review pack → readable Business Plan API record`
 
-It is intentionally local because it runs the sibling Python forecasting model
-against your financial workbooks. Uploaded files remain under `website/data/`,
-which is ignored by Git.
+It runs locally by default because it invokes the sibling Python forecasting
+model against your financial workbooks. Uploaded files remain under
+`website/data/`, which is ignored by Git.
 
 ## What it does
 
@@ -30,10 +30,9 @@ Requirements: Python 3.9+ and Node.js 22.13+.
 ### Standalone runtime
 
 The dashboard does not call ChatGPT, the OpenAI API, or any generative-AI
-service. It has no ChatGPT login, no OpenAI API key, and no external data
-transfer in its forecasting workflow. The browser talks only to the local
-`dashboard_server.py` service, which calls the project's local parser, model,
-and Business Plan API packages.
+service. It has no ChatGPT login or OpenAI API key. By default, the browser
+talks only to the local `dashboard_server.py` service, which calls the
+project's local parser, model, and Business Plan API packages.
 
 In one terminal, start the local processor:
 
@@ -54,6 +53,24 @@ addresses are supported.
 
 If the dashboard was already running when you pulled an update, stop it and
 run `npm run dev` again once so it picks up the local-address setting.
+
+## Temporary public sharing
+
+For a time-limited demo, expose only the dashboard port after both local
+services are running:
+
+```bash
+cd /Users/rajivkhanna/Downloads/prediction_model/website
+ngrok http 3000
+```
+
+Share the HTTPS address printed by ngrok. The Vite server proxies same-origin
+`/api` requests to the private `127.0.0.1:8090` processor, so visitors need
+only the one dashboard URL and cannot directly address the processor port.
+An ngrok URL is public: anyone with it can upload workbooks and start forecast
+runs on this Mac. Never use it with confidential MIS data, and stop the ngrok
+process when the demo is finished. The VS Code remote tunnel can remain active
+for remote development; it is not needed for people to use the dashboard URL.
 
 ## Data entry
 
