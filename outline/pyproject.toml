@@ -8,8 +8,8 @@ version = "0.1.0"
 description = "Local API for collecting auditable business-plan and forecast inputs"
 readme = "README.md"
 requires-python = ">=3.9"
-authors = [{name = "Rajiv Khanna"}]
-license = {text = "MIT"}
+authors = [{name = "Arnav Khanna"}]
+license = {text = "Proprietary; see repository LICENSE"}
 dependencies = []
 
 [project.scripts]

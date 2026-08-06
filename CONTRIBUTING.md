@@ -1,14 +1,16 @@
-# Contributing
+# Contributions and change requests
 
-Thanks for improving Prediction Model. Contributions should keep the project
-auditable, privacy-conscious, and financially coherent.
+Forecast Studio is proprietary software owned by Arnav Khanna. External code
+contributions, forks containing changes, and pull requests are not permitted
+without the owner's prior written permission. See [LICENSE](LICENSE).
 
 ## Before you start
 
 - Do not commit confidential workbooks, generated forecasts, customer data,
   credentials, or personal information.
-- Use an issue to discuss material behavioural or model-policy changes before
-  implementing them.
+- Use an issue to report reproducible bugs or to request permission for a
+  proposed change. Do not submit code, patches, or modified copies without
+  written approval from Arnav Khanna.
 - Follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Development setup
@@ -24,7 +26,7 @@ python3 -m unittest discover -s tests -v
 The engine uses the sibling `parser/` directory for XLSX parsing. Run commands
 from `model/` so `../parser/mis_to_json.py` is available.
 
-## Change requirements
+## Owner-authorised changes
 
 1. Keep source lineage and blank-versus-zero semantics intact.
 2. Forecast only independent reported inputs; reconstruct calculated rows from
@@ -37,11 +39,10 @@ from `model/` so `../parser/mis_to_json.py` is available.
 
 ## Pull requests
 
-- Keep pull requests small and explain the user-facing impact.
-- Include the command or tests used for verification.
-- Call out any change to source compatibility, fiscal calendars, scenario
-  policy, or predictive confidence.
-- Do not describe accounting reconciliation as proof of forecast accuracy.
+Only Arnav Khanna or a contributor with their prior written permission may
+submit or merge a pull request. Authorised pull requests must keep changes
+small, include verification evidence, and call out any change to source
+compatibility, fiscal calendars, scenario policy, or predictive confidence.
 
 ## Reporting issues
 

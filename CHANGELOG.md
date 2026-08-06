@@ -11,6 +11,9 @@ and uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- A proprietary licence owned by Arnav Khanna. It permits only unmodified,
+  private, internal, non-commercial evaluation; commercial use, redistribution,
+  hosting, and modifications require prior written permission.
 - Community documentation covering architecture, development, contribution,
   support, security, and release notes.
 - Cross-component continuous integration for the parser, forecasting engine,
@@ -18,6 +21,10 @@ and uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Replaced the prior MIT references with the proprietary licensing terms and
+  made contribution guidance permission-based.
+- Updated GitHub Actions to current Node.js-24-based releases to remove the
+  deprecated Node.js 20 action-runtime warnings.
 - Standardised GitHub issue and pull-request guidance around local-first data
   handling, auditability, and financial-model review.
 - Corrected the Python CI fixture path so the forecasting tests receive the

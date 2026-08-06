@@ -134,4 +134,7 @@ Repository-wide architecture and development guidance lives in
 and [SECURITY.md](../SECURITY.md). Use [SUPPORT.md](../SUPPORT.md) for help and
 never share confidential MIS files, credentials, or personal data publicly.
 
-This dashboard is distributed under the repository [MIT License](../LICENSE).
+This dashboard is subject to the repository's proprietary
+[non-commercial, no-modifications licence](../LICENSE). Commercial use,
+redistribution, hosting, and code changes require Arnav Khanna's prior written
+permission.

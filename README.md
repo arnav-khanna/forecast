@@ -1,7 +1,7 @@
 # Forecast Studio
 
 [![CI](https://github.com/arnav-khanna/forecast/actions/workflows/ci.yml/badge.svg)](https://github.com/arnav-khanna/forecast/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
 
 Forecast Studio is a local-first, auditable financial-planning platform. It
 converts structured MIS workbooks into a finance-ready data model, produces a
@@ -84,4 +84,8 @@ templates. Security issues belong in the private process described in
 
 ## License
 
-Forecast Studio is released under the [MIT License](LICENSE).
+Forecast Studio is proprietary software owned by Arnav Khanna. It may be used
+only in its unmodified form for private, internal, non-commercial evaluation.
+Commercial use, revenue-generating use, redistribution, hosting, and all code
+modifications require Arnav Khanna's prior written permission. See the
+[full licence terms](LICENSE).

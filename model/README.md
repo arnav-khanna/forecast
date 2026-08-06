@@ -522,4 +522,7 @@ confidential workbooks or forecast outputs in public issues. See
 
 ## License
 
-This component is distributed under the repository [MIT License](../LICENSE).
+This component is subject to the repository's proprietary
+[non-commercial, no-modifications licence](../LICENSE). Commercial use,
+redistribution, and code changes require Arnav Khanna's prior written
+permission.

@@ -7,8 +7,11 @@ based on Keep a Changelog.
 
 ### Added
 
-- Added repository-root GitHub community standards: MIT license, contribution,
-  conduct, security, and support guidance; a project overview; editor and
+- Recorded the repository's proprietary Arnav Khanna licence, which permits
+  only unmodified, private, internal, non-commercial evaluation. Commercial
+  use, redistribution, and modifications require written permission.
+- Added repository-root project guidance covering contribution, conduct,
+  security, and support; a project overview; editor and
   binary-file attributes; issue forms; pull-request checklist; Dependabot; and
   a Python 3.9/3.11/3.13 CI workflow.
 - Added privacy-oriented root ignore rules that prevent accidental publication

@@ -176,7 +176,9 @@ python3 -m unittest discover -s tests -v
 python3 -m compileall -q business_plan_api
 ```
 
-The repository-root [license](../LICENSE) applies to this project.
+The repository-root proprietary [non-commercial, no-modifications licence](../LICENSE)
+applies to this project. Commercial use, redistribution, and code changes
+require Arnav Khanna's prior written permission.
 
 ## Community and support
 

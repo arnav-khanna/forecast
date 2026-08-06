@@ -1,0 +1,66 @@
+# Arnav Khanna Proprietary Non-Commercial, No-Modifications License
+
+Copyright (c) 2026 Arnav Khanna. All rights reserved.
+
+## 1. Limited permission
+
+Subject to these terms, Arnav Khanna grants you a limited, non-exclusive,
+non-transferable, non-sublicensable, revocable permission to view, download,
+and run the unmodified Software solely for your own private, internal,
+non-commercial evaluation and use.
+
+"Software" means the source code, documentation, models, templates, data
+structures, and other material in this repository, excluding third-party
+components that are expressly identified as subject to their own licences.
+
+## 2. Prohibited uses
+
+Without Arnav Khanna's prior written permission, you may not:
+
+- sell, lease, license, sublicense, distribute, publish, host, or otherwise
+  make the Software available to any third party;
+- use the Software, its output, or any derivative of it for commercial
+  advantage, revenue generation, paid services, consulting, or any other
+  money-making purpose, whether directly or indirectly;
+- modify, adapt, translate, enhance, merge, decompile, create derivative
+  works from, or otherwise alter any part of the Software;
+- remove or alter copyright, ownership, licence, or attribution notices; or
+- use the Software in a way that violates applicable law or another person's
+  rights.
+
+No permission to modify the Software is granted. Contributions, pull requests,
+fork-based changes, and redistribution require Arnav Khanna's prior written
+permission.
+
+## 3. Ownership
+
+Arnav Khanna retains all right, title, and interest in and to the Software,
+including all intellectual-property rights. This licence grants only the
+limited permission expressly stated above; no ownership or implied rights are
+transferred.
+
+## 4. Permission requests
+
+Commercial use, redistribution, hosting, modifications, and any other use not
+expressly allowed by this licence require prior written permission from Arnav
+Khanna. Contact the owner through the repository's support channel before
+undertaking such use.
+
+## 5. Third-party components
+
+Third-party dependencies retain their own licences. Nothing in this licence
+changes the terms that apply to those independently licensed components.
+
+## 6. No warranty and limitation of liability
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE, TITLE, AND NON-INFRINGEMENT. TO THE MAXIMUM EXTENT PERMITTED BY LAW,
+ARNAV KHANNA SHALL NOT BE LIABLE FOR ANY CLAIM, LOSS, DAMAGE, OR OTHER
+LIABILITY ARISING FROM OR RELATED TO THE SOFTWARE OR ITS USE.
+
+## 7. Termination
+
+This permission ends automatically if you breach these terms. Upon termination,
+you must stop using and destroy all copies of the Software in your possession
+or control, except where retention is required by law.

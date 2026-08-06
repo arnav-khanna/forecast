@@ -682,8 +682,9 @@ Evidence:
 
 Assertions:
 
-- The repository root provides an overview, MIT license, contribution guide,
-  Code of Conduct, and security policy suitable for GitHub's community profile.
+- The repository root provides an overview, proprietary licence, contribution
+  guidance, Code of Conduct, and security policy suitable for its restricted
+  distribution model.
 - Pull requests and issues have structured templates that require focused
   validation and prohibit confidential financial data.
 - CI compiles and tests `model/` against supported Python 3.9, 3.11, and 3.13
