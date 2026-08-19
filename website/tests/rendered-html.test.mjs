@@ -16,5 +16,7 @@ test("server-renders the Forecast Studio dashboard", async () => {
   assert.match(html, /From MIS to a decision-ready financial plan/i);
   assert.match(html, /Download MIS template/i);
   assert.match(html, /Business-plan context/i);
+  assert.match(await (await import("node:fs/promises")).readFile(new URL("../app/page.tsx", import.meta.url), "utf8"), /Financial data review/);
+  assert.match(await (await import("node:fs/promises")).readFile(new URL("../app/page.tsx", import.meta.url), "utf8"), /Generate AI business plan/);
   assert.doesNotMatch(html, /Your site is taking shape|react-loading-skeleton|codex-preview|chatgpt/i);
 });

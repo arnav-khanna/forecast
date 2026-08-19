@@ -32,7 +32,9 @@ type Result = {
   run_id: string; record_id: string; download_url: string; workbook_url: string;
   coverage: Record<string, number>; forecast_insights: Record<string, unknown>;
   forecast_configuration: Record<string, unknown>;
+  data_review: Record<string, unknown>;
 };
+type AiStatus = { available: boolean; provider: string; model: string; data_policy: string };
 
 export default function Home() {
   const [workbooks, setWorkbooks] = useState<Workbook[]>([]);
@@ -51,6 +53,9 @@ export default function Home() {
   const [status, setStatus] = useState("Download the template or upload one or more MIS workbooks to begin.");
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
+  const [aiStatus, setAiStatus] = useState<AiStatus | null>(null);
+  const [aiPlan, setAiPlan] = useState<Record<string, unknown> | null>(null);
+  const [aiRunning, setAiRunning] = useState(false);
   const resultsRef = useRef<HTMLElement>(null);
 
   const book = workbooks[selectedBook];
@@ -71,6 +76,10 @@ export default function Home() {
     }
   }, [result]);
 
+  useEffect(() => {
+    fetch(`${API}/api/ai-status`).then(async (response) => response.ok ? response.json() : null).then((data) => setAiStatus(data)).catch(() => setAiStatus(null));
+  }, []);
+
   async function upload(event: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files || []);
     if (!files.length) return;
@@ -87,7 +96,7 @@ export default function Home() {
       if (!response.ok) throw new Error(data.error || "Unable to read workbook");
       setWorkbooks(data.workbooks);
       setSessionId(data.session_id);
-      setSelectedBook(0); setSelectedSheet(0); setEdits({}); setResult(null);
+      setSelectedBook(0); setSelectedSheet(0); setEdits({}); setResult(null); setAiPlan(null);
       setStatus(`${data.workbooks.length} workbook${data.workbooks.length === 1 ? "" : "s"} ready. You can edit any displayed cell before forecasting.`);
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Unable to upload the workbook.");
@@ -127,11 +136,35 @@ export default function Home() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Forecasting could not be completed");
       setResult(data);
+      setAiPlan(null);
       setStatus("Forecast complete. Review the key numbers below or download the Excel workbook for the full detail.");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Forecasting could not be completed.");
     } finally {
       setRunning(false);
+    }
+  }
+
+  async function generateAiBusinessPlan() {
+    if (!result) return;
+    if (!aiStatus?.available) {
+      setStatus("Gemini is not configured on this server. Set GEMINI_API_KEY and restart dashboard_server.py.");
+      return;
+    }
+    const confirmed = window.confirm("This will send the compact forecast review and the business information you entered to Gemini to draft the AI business plan. It will not upload the Excel workbook. Continue?");
+    if (!confirmed) return;
+    setAiRunning(true); setStatus("Gemini is preparing the evidence-based business plan…");
+    try {
+      const response = await fetch(`${API}/api/runs/${result.run_id}/ai-business-plan`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirm_data_sharing: true }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Gemini could not generate the business plan");
+      setAiPlan(data.business_plan); setStatus(`AI business plan generated with ${data.model}. Review the evidence and limitations before acting on it.`);
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Gemini could not generate the business plan.");
+    } finally {
+      setAiRunning(false);
     }
   }
 
@@ -190,6 +223,8 @@ export default function Home() {
         <div className="result-header"><div><p className="eyebrow">3 · Forecast complete</p><h2>Forecast review and business insights</h2><p>Key financial measures from the Base case, followed by the first-year scenario range.</p></div><a className="button primary" href={`${API}${result.download_url}`}>Download output Excel</a></div>
         <div className="horizon-confirmation"><span>Forecast horizon verified</span><strong>{String(result.forecast_configuration.forecast_horizon_months || horizon)} months</strong><p>The output workbook contains the complete requested monthly forecast period.</p></div>
         <Insights insights={result.forecast_insights} />
+        <DataReview review={result.data_review} />
+        <AiBusinessPlan plan={aiPlan} status={aiStatus} running={aiRunning} onGenerate={generateAiBusinessPlan} />
       </section>}
     </main>
   );
@@ -226,8 +261,63 @@ function Insights({ insights }: { insights: Record<string, unknown> }) {
   </section>;
 }
 
+function DataReview({ review }: { review: Record<string, unknown> }) {
+  const metrics = records(review.metrics);
+  const trends = records(review.margin_trends);
+  const observations = records(review.observations);
+  if (!metrics.length) return <section className="insight-panel"><p className="eyebrow">Financial data review</p><h3>Margin review unavailable</h3><p className="empty-insight">The returned forecast does not contain labelled margin rows to chart.</p></section>;
+  return <section className="insight-panel data-review">
+    <div><p className="eyebrow">Financial data review</p><h3>Growth, margin and contribution trend</h3><p className="insight-copy">{String(review.methodology || "Calculated locally from the labelled Base-case forecast.")}</p></div>
+    <div className="margin-chart-wrap"><MarginChart trends={trends} /></div>
+    <div className="forecast-table-wrap"><table className="forecast-table review-table"><thead><tr><th>Measure</th><th>Latest annual value</th><th>Change vs prior period</th><th>Trend window</th></tr></thead><tbody>{metrics.map((metric) => {
+      const annual = records(metric.annual); const monthly = records(metric.monthly); const currentSeries = annual.length ? annual : monthly; const latest = currentSeries[currentSeries.length - 1]; const change = metric.change as Record<string, unknown> | undefined;
+      return <tr key={String(metric.id)}><th>{String(metric.label)}</th><td>{reviewValue(latest?.value, metric.kind === "margin")}</td><td>{formatChange(change)}</td><td>{latest?.period ? `${change?.from_period || "—"} → ${latest.period}` : "—"}</td></tr>;
+    })}</tbody></table></div>
+    {observations.length > 0 && <div className="observation-list">{observations.map((item) => <p key={`${item.metric}-${item.text}`} className={String(item.direction) === "decrease" ? "down" : "up"}>{String(item.direction) === "decrease" ? "↓" : "↑"} {String(item.text)}</p>)}</div>}
+  </section>;
+}
+
+function MarginChart({ trends }: { trends: Array<Record<string, unknown>> }) {
+  const usable = trends.map((trend, index) => ({ ...trend, values: records(trend.annual).length ? records(trend.annual) : records(trend.monthly), color: ["#076b63", "#ef9d4b", "#143b4a", "#5d7b69", "#a84d45", "#665191"][index % 6] })).filter((trend) => trend.values.length > 1);
+  if (!usable.length) return <p className="empty-insight">At least two forecast periods are needed to draw a margin trend.</p>;
+  const values = usable.flatMap((trend) => trend.values.map((point) => Number(point.value))).filter(Number.isFinite);
+  const min = Math.min(...values, 0); const max = Math.max(...values, 1); const span = max - min || 1;
+  const width = 760; const height = 270; const padding = { left: 48, right: 18, top: 18, bottom: 42 };
+  const periods = usable[0].values.map((point) => String(point.period));
+  const x = (index: number) => padding.left + ((width - padding.left - padding.right) * index) / Math.max(periods.length - 1, 1);
+  const y = (value: number) => height - padding.bottom - ((value - min) / span) * (height - padding.top - padding.bottom);
+  return <div><div className="chart-legend">{usable.map((trend) => <span key={String(trend.id)}><i style={{ background: String(trend.color) }} />{String(trend.label)}</span>)}</div><svg className="margin-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Margin percentage trend by forecast period">
+    {[0, .5, 1].map((ratio) => { const value = min + span * ratio; const position = y(value); return <g key={ratio}><line x1={padding.left} x2={width - padding.right} y1={position} y2={position} className="gridline" /><text x="0" y={position + 4}>{value.toFixed(1)}%</text></g>; })}
+    {usable.map((trend) => <g key={String(trend.id)}><polyline fill="none" stroke={String(trend.color)} strokeWidth="3" points={trend.values.map((point, index) => `${x(index)},${y(Number(point.value))}`).join(" ")} />{trend.values.map((point, index) => <circle key={`${String(trend.id)}-${index}`} cx={x(index)} cy={y(Number(point.value))} r="4" fill={String(trend.color)}><title>{`${trend.label}: ${Number(point.value).toFixed(2)}% (${String(point.period)})`}</title></circle>)}</g>)}
+    {periods.map((period, index) => <text key={period} x={x(index)} y={height - 16} textAnchor="middle">{period}</text>)}
+  </svg></div>;
+}
+
+function AiBusinessPlan({ plan, status, running, onGenerate }: { plan: Record<string, unknown> | null; status: AiStatus | null; running: boolean; onGenerate: () => void }) {
+  const available = Boolean(status?.available);
+  const actionPlan = records(plan?.action_plan); const risks = records(plan?.risk_register); const outlook = records(plan?.three_year_outlook); const strengths = records(plan?.strengths); const flags = records(plan?.red_flags); const targets = records(plan?.targets_to_achieve); const limitations = Array.isArray(plan?.limitations) ? plan.limitations : [];
+  return <section className="insight-panel ai-plan">
+    <div className="ai-plan-heading"><div><p className="eyebrow">AI business plan</p><h3>Strategy built from your forecast and company context</h3><p className="insight-copy">Gemini receives a compact forecast review and the business fields you entered only after your confirmation. The Excel workbook stays local.</p></div><button className="button primary" disabled={!available || running} onClick={onGenerate}>{running ? "Generating plan…" : plan ? "Regenerate AI plan" : "Generate AI business plan"}</button></div>
+    {!available && <p className="ai-setup">Gemini is not configured. Start the server with <code>GEMINI_API_KEY</code> to enable the free-tier Gemini 3 Flash plan generator.</p>}
+    {plan && <div className="ai-plan-output">
+      <p className="ai-disclaimer">Generated by {status?.provider || "Gemini"} {status?.model ? `(${status.model})` : ""}. Validate this planning support against source data before making decisions.</p>
+      <div className="narrative-grid"><article><h4>Executive assessment</h4><p>{String(plan.executive_assessment || "")}</p></article><article><h4>Forecast and trajectory</h4><p>{String(plan.forecast_explanation || "")}</p><p>{String(plan.current_trajectory || "")}</p></article></div>
+      <h4>Next three years</h4><div className="outlook-grid">{outlook.map((item) => <article key={String(item.period)}><span>{String(item.period)}</span><strong>{String(item.confidence)} confidence</strong><p>{String(item.outlook)}</p><small>Revenue: {String(item.revenue_direction)} · Margin: {String(item.margin_direction)}</small><ul>{strings(item.assumptions).map((assumption) => <li key={assumption}>{assumption}</li>)}</ul></article>)}</div>
+      <div className="insight-columns"><PlanList title="Strengths" items={strengths} symbol="✓" /><PlanList title="Red flags" items={flags} symbol="⚠" /></div>
+      <h4>Action plan</h4><div className="action-grid">{actionPlan.map((item, index) => <article key={`${String(item.title)}-${index}`}><span>{index + 1}</span><h5>{String(item.title)}</h5><p><b className={`priority ${String(item.priority)}`}>{String(item.priority)}</b> · {String(item.timing)}</p><p>{String(item.description)}</p></article>)}</div>
+      <div className="insight-columns"><section><h4>Risk register</h4><table className="risk-table"><thead><tr><th>Risk</th><th>Level</th><th>Mitigation</th></tr></thead><tbody>{risks.map((item) => <tr key={String(item.risk)}><td>{String(item.risk)}</td><td><b className={`priority ${String(item.level)}`}>{String(item.level)}</b></td><td>{String(item.mitigation)}</td></tr>)}</tbody></table></section><section><h4>Targets to achieve</h4><div className="target-list">{targets.map((item) => <article key={String(item.target)}><strong>{String(item.target)}</strong><span>{String(item.timeframe)}</span><p>{String(item.measure)}</p><small>{String(item.rationale)}</small></article>)}</div></section></div>
+      {limitations.length > 0 && <details className="ai-limitations"><summary>AI planning limitations <span>{limitations.length} items</span></summary><ul>{limitations.map((item) => <li key={String(item)}>{String(item)}</li>)}</ul></details>}
+    </div>}
+  </section>;
+}
+
+function PlanList({ title, items, symbol }: { title: string; items: Array<Record<string, unknown>>; symbol: string }) { return <section><h4>{title}</h4><div className={`plan-list ${title === "Red flags" ? "flags" : ""}`}>{items.map((item, index) => <article key={`${String(item.headline)}-${index}`}><span>{symbol}</span><div><strong>{String(item.headline)}</strong><p>{String(item.evidence)}</p>{item.severity && <small className={`priority ${String(item.severity)}`}>{String(item.severity)}</small>}</div></article>)}</div></section>; }
+
 function records(value: unknown): Array<Record<string, unknown>> { return Array.isArray(value) ? value.filter((item): item is Record<string, unknown> => typeof item === "object" && item !== null) : []; }
+function strings(value: unknown): string[] { return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []; }
 function formatAmount(value: unknown, unit: unknown) { return typeof value === "number" ? `${value.toLocaleString(undefined, { maximumFractionDigits: 1 })} ${typeof unit === "string" ? unit.replace(/_/g, " ") : ""}`.trim() : "—"; }
+function reviewValue(value: unknown, isPercent: boolean) { return typeof value === "number" ? isPercent ? `${value.toFixed(2)}%` : value.toLocaleString(undefined, { maximumFractionDigits: 1 }) : "—"; }
+function formatChange(change: Record<string, unknown> | undefined) { if (!change?.available || typeof change.value !== "number") return "—"; const sign = change.value > 0 ? "+" : ""; return `${sign}${change.value.toFixed(2)}${change.type === "percentage_points" ? " pp" : "%"} (${String(change.direction)})`; }
 
 function Field({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (value: string) => void; placeholder: string }) { return <label>{label}<input value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} /></label>; }
 function BusinessSection({ section, values, onChange }: { section: SectionConfig; values: Record<string, string>; onChange: (key: string, value: string) => void }) {

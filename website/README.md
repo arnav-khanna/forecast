@@ -19,8 +19,11 @@ model against your financial workbooks. Uploaded files remain under
   guided form fields for every one of the fourteen Business Plan API sections.
 - Runs the existing `financial_forecasting` model and automatically ingests the
   output through the Business Plan API pipeline.
-- Shows output workbook tabs plus a human-readable scenario, diagnostics,
-  assumptions, confidence-interval, control, and coverage view.
+- Calculates a local financial review of Sales, Gross Margin, CM1, CM2, CM3,
+  EBITDA, and PBT, including percentage movement and a margin-trend chart.
+- Optionally creates a structured Gemini AI Business Plan with forecast and
+  trajectory explanations, outlook, strengths, red flags, actions, risks, and
+  targets.
 - Downloads the returned eight-sheet Excel forecast review pack.
 
 ## Run locally
@@ -29,10 +32,10 @@ Requirements: Python 3.9+ and Node.js 22.13+.
 
 ### Standalone runtime
 
-The dashboard does not call ChatGPT, the OpenAI API, or any generative-AI
-service. It has no ChatGPT login or OpenAI API key. By default, the browser
-talks only to the local `dashboard_server.py` service, which calls the
-project's local parser, model, and Business Plan API packages.
+The local forecasting workflow does not call ChatGPT, the OpenAI API, Gemini,
+or another generative-AI service. By default, the browser talks only to the
+local `dashboard_server.py` service, which calls the project's local parser,
+model, and Business Plan API packages.
 
 In one terminal, start the local processor:
 
@@ -53,6 +56,32 @@ addresses are supported.
 
 If the dashboard was already running when you pulled an update, stop it and
 run `npm run dev` again once so it picks up the local-address setting.
+
+### Optional Gemini AI Business Plan
+
+The data review is calculated locally. **Generate AI business plan** is the
+only optional third-party feature: after an in-browser confirmation it sends
+the compact, labelled forecast review and the business fields you entered to
+Gemini. It does **not** send the uploaded Excel workbook. Do not use it with
+data you are not authorised to share with Google.
+
+Create a Google AI Studio key and start the processor with it in the terminal
+environment only:
+
+```bash
+cd /Users/rajivkhanna/Downloads/prediction_model/website
+export GEMINI_API_KEY="your_google_ai_studio_key"
+# Optional; this is the default free-tier preview model.
+export GEMINI_MODEL="gemini-3-flash-preview"
+python3 dashboard_server.py
+```
+
+The default is Gemini 3 Flash Preview (`gemini-3-flash-preview`). Google
+documents a Gemini API free tier for that model; quota, availability, and
+data-use terms are controlled by Google and can change. See the
+[Gemini 3 guide](https://ai.google.dev/gemini-api/docs/gemini-3) and
+[pricing/data-use details](https://ai.google.dev/gemini-api/docs/pricing).
+The key is never stored in the browser or project files.
 
 ## Temporary public sharing
 
@@ -104,6 +133,19 @@ See [FORECAST_METHODOLOGY.md](FORECAST_METHODOLOGY.md) for the source-data
 requirements, model candidates, backtesting, scenario calibration, guardrails,
 accounting reconstruction, and limitations behind the displayed figures.
 
+## Data review and AI-plan boundaries
+
+- The local review uses only explicitly labelled Base-case rows. Amount trends
+  are percentage changes between the latest two available periods; margins are
+  percentage-point changes. Missing rows are unavailable, never inferred.
+- The margin chart uses annual forecast periods where available, otherwise
+  monthly periods, and shows only labelled Gross Margin, CM1, CM2, CM3, EBITDA,
+  and PBT ratio rows.
+- Gemini is instructed not to invent facts. Any period beyond the selected
+  model horizon must be described as a scenario outlook, not a model forecast.
+- The AI plan is planning support, not investment, accounting, or legal advice.
+  Validate it against the Excel output and source data before acting.
+
 ## Outputs
 
 Each run creates an isolated folder under `website/data/runs/` containing the
@@ -117,6 +159,7 @@ than shown in the decision view.
 
 ```bash
 python3 -m py_compile dashboard_server.py
+python3 -m unittest discover -s tests -p 'test_*.py' -v
 npm run build
 npm test
 ```

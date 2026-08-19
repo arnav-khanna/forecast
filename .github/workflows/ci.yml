@@ -56,3 +56,6 @@ jobs:
       - name: Lint dashboard
         working-directory: website
         run: npm run lint
+      - name: Test dashboard processing service
+        working-directory: website
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v

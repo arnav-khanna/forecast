@@ -11,6 +11,10 @@ and uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Local forecast data-review visualisation and an optional, user-confirmed
+  Gemini 3 Flash business-plan generator. The feature keeps the Excel workbook
+  local, validates structured generated output, and records its data-sharing
+  boundary in the dashboard documentation.
 - A proprietary licence owned by Arnav Khanna. It permits only unmodified,
   private, internal, non-commercial evaluation; commercial use, redistribution,
   hosting, and modifications require prior written permission.

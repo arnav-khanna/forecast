@@ -4,6 +4,9 @@
 
 ### Fixed
 
+- Kept the Gemini key server-side and require a per-generation confirmation
+  before compact forecast and company-context data is sent to Gemini. The
+  original Excel workbook is never sent.
 - Routed browser API calls through the dashboard's same-origin `/api` proxy.
   A public dashboard tunnel now reaches the local processor without asking a
   visitor's browser to connect to its own `127.0.0.1:8090`.
@@ -44,6 +47,13 @@
 
 ### Added
 
+- Local financial review for Sales, Gross Margin, CM1, CM2, CM3, EBITDA, and
+  PBT: percentage/percentage-point movement plus a multi-margin trend chart.
+- Optional Gemini 3 Flash AI Business Plan: structured forecast explanation,
+  three-period outlook, strengths, red flags, action plan, risk register,
+  targets, and limitations. Responses are schema-checked before display.
+- Focused service tests for data-review arithmetic and the structured Gemini
+  boundary, executed from CI without an external API call.
 - Documented safe, temporary public sharing: expose port 3000 only, keep port
   8090 private, and stop the tunnel after the demo.
 - Added `FORECAST_METHODOLOGY.md`, documenting data requirements, candidate

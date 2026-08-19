@@ -68,9 +68,13 @@ scenario cards, and an Excel download.
 - The command-line tools process local files.
 - The dashboard uses `website/data/` for local uploads, prepared copies, and
   run outputs; it is Git-ignored.
-- The dashboard calls only `dashboard_server.py` on the same machine.
+- The dashboard calls `dashboard_server.py` on the same machine for its local
+  forecast and data-review workflow.
 - The project contains no runtime ChatGPT, OpenAI API, telemetry, or remote
-  upload dependency.
+  upload dependency for forecasts. The optional Gemini Business Plan feature
+  sends only a compact review and user-entered business context after explicit
+  confirmation; it never uploads the Excel workbook or exposes its API key to
+  the browser.
 
 ## Trust model and limitations
 

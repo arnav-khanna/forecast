@@ -53,9 +53,10 @@ npm ci
 npm run dev
 ```
 
-Open `http://127.0.0.1:3000`. The dashboard communicates only with the local
-processing service; it does not require ChatGPT, the OpenAI API, or external
-AI services.
+Open `http://127.0.0.1:3000`. Forecasting and the financial-review dashboard
+run locally and do not require ChatGPT or the OpenAI API. An optional,
+user-confirmed Gemini business-plan generator can be enabled with a server-side
+Google AI Studio key; see the [dashboard guide](website/README.md).
 
 ## Documentation
 

@@ -1,5 +1,40 @@
 # Formal Check
 
+## Data Review and Gemini AI Business Plan — 2026-08-19
+
+**Status: Verified locally**
+
+### Assertions
+
+1. Financial-review metrics are derived locally only from explicitly labelled
+   Base-case output rows. Sales movement is percentage change; Gross Margin,
+   CM1, CM2, CM3, EBITDA, and PBT movement is percentage-point change.
+2. A metric or chart is omitted if its labelled forecast row is absent; the
+   website does not infer an accounting category from an unlabelled row.
+3. Gemini generation is unavailable without `GEMINI_API_KEY`, keeps the key on
+   the server, and requires an explicit confirmation flag before compact review
+   and business-context data is transmitted.
+4. The Gemini request requires JSON matching a fixed business-plan shape. A
+   response missing a mandatory section is rejected before rendering.
+5. The prompt prohibits invented facts and labels periods beyond the selected
+   model horizon as scenario outlooks rather than model forecasts.
+
+### Evidence
+
+- `python3 -m unittest discover -s tests -p 'test_*.py' -v` passed 2 focused
+  tests: margin arithmetic and a mocked structured Gemini response.
+- `npm test` completed the production dashboard build and server-render test.
+- `npm run lint` and `python3 -m py_compile dashboard_server.py` passed.
+
+### Limits
+
+- Live Gemini generation requires a user-provided Google AI Studio key and is
+  not exercised in automated tests to avoid transmitting data or consuming API
+  quota.
+- Gemini's free-tier quota, availability, and third-party data policy are
+  controlled by Google. Users must review the sharing notice and validate
+  generated planning output before use.
+
 ## Scope
 
 Verification of the local Forecast Studio dashboard and its connection to the
@@ -63,8 +98,9 @@ existing parser, forecasting engine, and Business Plan API pipeline.
   the unchanged download route provides the complete workbook instead.
 - Runtime-dependency audit: the unused ChatGPT authentication helper and
   external-hosting/database scaffold were removed. The frontend has no OpenAI
-  or ChatGPT imports, authentication routes, credentials, or network calls;
-  its only processing endpoint is the loopback `dashboard_server.py` service.
+  or ChatGPT imports or credentials. Its normal processing endpoint is the
+  loopback `dashboard_server.py` service; the server can make an optional,
+  confirmed Gemini request when a local `GEMINI_API_KEY` is configured.
 - File-cleanup audit: the public assets retained are only the referenced
   `favicon.svg` and `og.png`; unused starter icons, database examples, and an
   empty configuration file were removed. Core application, API, documentation,
