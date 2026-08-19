@@ -19,11 +19,13 @@ model against your financial workbooks. Uploaded files remain under
   guided form fields for every one of the fourteen Business Plan API sections.
 - Runs the existing `financial_forecasting` model and automatically ingests the
   output through the Business Plan API pipeline.
-- Calculates a local financial review of Sales, Gross Margin, CM1, CM2, CM3,
-  EBITDA, and PBT, including percentage movement and a margin-trend chart.
-- Optionally creates a structured Gemini AI Business Plan with forecast and
-  trajectory explanations, outlook, strengths, red flags, actions, risks, and
-  targets.
+- Calculates an actual-data review from the uploaded MIS workbooks: Sales,
+  Gross Margin, CM1, CM2, CM3, EBITDA, and PBT, with revenue bars, margin and
+  contribution trend lines, percentage movement, and source-period labels.
+- Optionally creates a structured Gemini AI Business Plan using uploaded
+  actuals, the local model forecast, and all supplied company/market inputs.
+  It includes a clearly labelled three-year AI scenario forecast, trajectory
+  explanation, strengths, red flags, actions, risks, and targets.
 - Downloads the returned eight-sheet Excel forecast review pack.
 
 ## Run locally
@@ -60,10 +62,16 @@ run `npm run dev` again once so it picks up the local-address setting.
 ### Optional Gemini AI Business Plan
 
 The data review is calculated locally. **Generate AI business plan** is the
-only optional third-party feature: after an in-browser confirmation it sends
-the compact, labelled forecast review and the business fields you entered to
-Gemini. It does **not** send the uploaded Excel workbook. Do not use it with
-data you are not authorised to share with Google.
+only optional third-party feature. After an in-browser confirmation, it sends
+the complete parser export for each uploaded workbook (labelled financial
+statements plus the workbook coordinate map), the actual-data review, all
+local-model forecast insights, and every business-plan field you entered to
+Gemini. Large parser exports are divided into a small number of bounded
+source-evidence requests before the final planning request, so every
+represented workbook field is considered without exceeding a single request's
+context boundary or needlessly exhausting free-tier request limits. It does
+not upload the original `.xlsx` binary. Do not use it with data you are not
+authorised to share with Google.
 
 Create a Google AI Studio key and start the processor with it in the terminal
 environment only:
@@ -135,14 +143,18 @@ accounting reconstruction, and limitations behind the displayed figures.
 
 ## Data review and AI-plan boundaries
 
-- The local review uses only explicitly labelled Base-case rows. Amount trends
-  are percentage changes between the latest two available periods; margins are
-  percentage-point changes. Missing rows are unavailable, never inferred.
-- The margin chart uses annual forecast periods where available, otherwise
-  monthly periods, and shows only labelled Gross Margin, CM1, CM2, CM3, EBITDA,
-  and PBT ratio rows.
-- Gemini is instructed not to invent facts. Any period beyond the selected
-  model horizon must be described as a scenario outlook, not a model forecast.
+- The local review uses only explicitly labelled actual rows from the uploaded
+  MIS exports. Amount trends are percentage changes between the latest two
+  available actual periods; margins are percentage-point changes. Missing rows
+  are unavailable, never inferred.
+- The revenue chart uses actual monthly values where present, otherwise actual
+  annual values. The margin chart uses actual annual values where present,
+  otherwise actual monthly values, and shows only labelled Gross Margin, CM1,
+  CM2, CM3, EBITDA, and PBT rows.
+- Gemini is instructed not to invent facts. Its three annual AI scenario values
+  are displayed separately from the local model forecast. Any period beyond
+  the selected model horizon is labelled an `AI extension` with stated
+  assumptions and confidence.
 - The AI plan is planning support, not investment, accounting, or legal advice.
   Validate it against the Excel output and source data before acting.
 

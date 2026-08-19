@@ -4,9 +4,16 @@
 
 ### Fixed
 
+- Replaced the single oversized Gemini request with bounded source-evidence
+  requests followed by a final synthesis request. Complete parser exports are
+  retained across chunks rather than dropping workbook-coordinate data.
+- Coalesced small parser fields into a small number of source-evidence
+  requests and return Gemini free-tier rate limits to the browser as HTTP 429
+  with a retry instruction, instead of an unhelpful HTTP 422 response.
 - Kept the Gemini key server-side and require a per-generation confirmation
-  before compact forecast and company-context data is sent to Gemini. The
-  original Excel workbook is never sent.
+  before parsed workbook content, uploaded actuals, forecast output, and
+  company-context data is sent to Gemini. The original Excel binary is never
+  sent, but the complete parser export is sent after confirmation.
 - Routed browser API calls through the dashboard's same-origin `/api` proxy.
   A public dashboard tunnel now reaches the local processor without asking a
   visitor's browser to connect to its own `127.0.0.1:8090`.
@@ -47,11 +54,15 @@
 
 ### Added
 
-- Local financial review for Sales, Gross Margin, CM1, CM2, CM3, EBITDA, and
-  PBT: percentage/percentage-point movement plus a multi-margin trend chart.
-- Optional Gemini 3 Flash AI Business Plan: structured forecast explanation,
-  three-period outlook, strengths, red flags, action plan, risk register,
-  targets, and limitations. Responses are schema-checked before display.
+- Uploaded-actuals review for Sales, Gross Margin, CM1, CM2, CM3, EBITDA, and
+  PBT: local percentage/percentage-point movement, source-period provenance,
+  revenue bars, and multi-margin trend lines. It no longer uses forecast data
+  for these review graphs.
+- Optional Gemini 3 Flash AI Business Plan now receives every submitted
+  company field, the actual-data review, all local forecast insights, and the
+  complete parser export for every uploaded workbook. It returns a schema-
+  checked, explicitly labelled three-year AI financial scenario forecast with
+  revenue, growth, gross margin, EBITDA margin, unit, rationale and confidence.
 - Focused service tests for data-review arithmetic and the structured Gemini
   boundary, executed from CI without an external API call.
 - Documented safe, temporary public sharing: expose port 3000 only, keep port
@@ -68,6 +79,10 @@
 
 ### Changed
 
+- Gemini transmission now reports whether complete workbook coordinate maps
+  were sent. For an unusually large request, only that coordinate-map layer is
+  omitted; all parsed financial statements, actual review, forecasts and form
+  fields remain included.
 - Replaced the fourteen raw JSON-entry boxes with guided, labelled business-plan
   forms using ordinary text, date, number, dropdown, and list inputs.
 - Restyled all dropdown controls with clear labels, helper text, improved focus

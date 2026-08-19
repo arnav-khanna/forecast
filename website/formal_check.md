@@ -7,22 +7,31 @@
 ### Assertions
 
 1. Financial-review metrics are derived locally only from explicitly labelled
-   Base-case output rows. Sales movement is percentage change; Gross Margin,
+   uploaded actual MIS rows. Sales movement is percentage change; Gross Margin,
    CM1, CM2, CM3, EBITDA, and PBT movement is percentage-point change.
-2. A metric or chart is omitted if its labelled forecast row is absent; the
+2. A metric or chart is omitted if its labelled actual row is absent; the
    website does not infer an accounting category from an unlabelled row.
 3. Gemini generation is unavailable without `GEMINI_API_KEY`, keeps the key on
-   the server, and requires an explicit confirmation flag before compact review
-   and business-context data is transmitted.
+   the server, and requires an explicit confirmation flag before complete
+   parser exports, actual review, local forecast outputs, and business context
+   are transmitted.
 4. The Gemini request requires JSON matching a fixed business-plan shape. A
    response missing a mandatory section is rejected before rendering.
-5. The prompt prohibits invented facts and labels periods beyond the selected
-   model horizon as scenario outlooks rather than model forecasts.
+5. The prompt prohibits invented facts and returns exactly three annual AI
+   scenario periods; it labels periods beyond the model horizon as `AI
+   extension` rather than model forecasts.
+6. Each parser-export field is sent in a bounded source-evidence request. A
+   deliberately oversized workbook-map test reconstructs every split value,
+   confirming that chunking does not discard source content.
+7. Small source segments are coalesced before Gemini calls to stay within the
+   free-tier request rate limit. A Gemini quota response is surfaced to the
+   browser as HTTP 429 with the provider's retry detail.
 
 ### Evidence
 
-- `python3 -m unittest discover -s tests -p 'test_*.py' -v` passed 2 focused
-  tests: margin arithmetic and a mocked structured Gemini response.
+- `python3 -m unittest discover -s tests -p 'test_*.py' -v` verifies forecast
+  review arithmetic, uploaded-actual percentage-point arithmetic, and a mocked
+  structured Gemini response.
 - `npm test` completed the production dashboard build and server-render test.
 - `npm run lint` and `python3 -m py_compile dashboard_server.py` passed.
 

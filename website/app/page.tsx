@@ -32,7 +32,7 @@ type Result = {
   run_id: string; record_id: string; download_url: string; workbook_url: string;
   coverage: Record<string, number>; forecast_insights: Record<string, unknown>;
   forecast_configuration: Record<string, unknown>;
-  data_review: Record<string, unknown>;
+  actual_review: Record<string, unknown>;
 };
 type AiStatus = { available: boolean; provider: string; model: string; data_policy: string };
 
@@ -151,7 +151,7 @@ export default function Home() {
       setStatus("Gemini is not configured on this server. Set GEMINI_API_KEY and restart dashboard_server.py.");
       return;
     }
-    const confirmed = window.confirm("This will send the compact forecast review and the business information you entered to Gemini to draft the AI business plan. It will not upload the Excel workbook. Continue?");
+    const confirmed = window.confirm("This will send the complete parsed content of every uploaded MIS workbook, the uploaded-actuals review, all local forecast outputs, and the business information you entered to Gemini. The original .xlsx file is not uploaded, but its represented data is sent. Continue?");
     if (!confirmed) return;
     setAiRunning(true); setStatus("Gemini is preparing the evidence-based business plan…");
     try {
@@ -223,7 +223,7 @@ export default function Home() {
         <div className="result-header"><div><p className="eyebrow">3 · Forecast complete</p><h2>Forecast review and business insights</h2><p>Key financial measures from the Base case, followed by the first-year scenario range.</p></div><a className="button primary" href={`${API}${result.download_url}`}>Download output Excel</a></div>
         <div className="horizon-confirmation"><span>Forecast horizon verified</span><strong>{String(result.forecast_configuration.forecast_horizon_months || horizon)} months</strong><p>The output workbook contains the complete requested monthly forecast period.</p></div>
         <Insights insights={result.forecast_insights} />
-        <DataReview review={result.data_review} />
+        <DataReview review={result.actual_review} />
         <AiBusinessPlan plan={aiPlan} status={aiStatus} running={aiRunning} onGenerate={generateAiBusinessPlan} />
       </section>}
     </main>
@@ -265,43 +265,107 @@ function DataReview({ review }: { review: Record<string, unknown> }) {
   const metrics = records(review.metrics);
   const trends = records(review.margin_trends);
   const observations = records(review.observations);
-  if (!metrics.length) return <section className="insight-panel"><p className="eyebrow">Financial data review</p><h3>Margin review unavailable</h3><p className="empty-insight">The returned forecast does not contain labelled margin rows to chart.</p></section>;
+  if (!metrics.length) return <section className="insight-panel"><p className="eyebrow">Uploaded actual-data review</p><h3>Margin review unavailable</h3><p className="empty-insight">The uploaded MIS files do not contain labelled actual margin rows to chart.</p></section>;
   return <section className="insight-panel data-review">
-    <div><p className="eyebrow">Financial data review</p><h3>Growth, margin and contribution trend</h3><p className="insight-copy">{String(review.methodology || "Calculated locally from the labelled Base-case forecast.")}</p></div>
+    <div><p className="eyebrow">Uploaded actual-data review</p><h3>Actual revenue, margin and contribution trend</h3><p className="insight-copy">{String(review.methodology || "Calculated locally from uploaded MIS actuals.")}</p></div>
+    <div className="actual-source-summary">{records(review.source_periods).map((source) => <span key={`${String(source.source_file)}-${String(source.fiscal_period)}`}>{String(source.fiscal_period)} · {String(source.source_file)}</span>)}</div>
+    <div className="revenue-chart-wrap"><RevenueChart trend={review.revenue_trend as Record<string, unknown>} unit={String(review.currency_unit || "")}/></div>
     <div className="margin-chart-wrap"><MarginChart trends={trends} /></div>
-    <div className="forecast-table-wrap"><table className="forecast-table review-table"><thead><tr><th>Measure</th><th>Latest annual value</th><th>Change vs prior period</th><th>Trend window</th></tr></thead><tbody>{metrics.map((metric) => {
-      const annual = records(metric.annual); const monthly = records(metric.monthly); const currentSeries = annual.length ? annual : monthly; const latest = currentSeries[currentSeries.length - 1]; const change = metric.change as Record<string, unknown> | undefined;
+    <div className="forecast-table-wrap"><table className="forecast-table review-table"><thead><tr><th>Measure</th><th>Latest value</th><th>Change vs prior period</th><th>Trend window</th></tr></thead><tbody>{metrics.map((metric) => {
+      const annual = records(metric.annual); const monthly = records(metric.monthly); const currentSeries = monthly.length ? monthly : annual; const latest = currentSeries[currentSeries.length - 1]; const change = metric.change as Record<string, unknown> | undefined;
       return <tr key={String(metric.id)}><th>{String(metric.label)}</th><td>{reviewValue(latest?.value, metric.kind === "margin")}</td><td>{formatChange(change)}</td><td>{latest?.period ? `${change?.from_period || "—"} → ${latest.period}` : "—"}</td></tr>;
     })}</tbody></table></div>
     {observations.length > 0 && <div className="observation-list">{observations.map((item) => <p key={`${item.metric}-${item.text}`} className={String(item.direction) === "decrease" ? "down" : "up"}>{String(item.direction) === "decrease" ? "↓" : "↑"} {String(item.text)}</p>)}</div>}
   </section>;
 }
 
+function RevenueChart({ trend, unit }: { trend: Record<string, unknown>; unit: string }) {
+  const points = records(trend.monthly).length ? records(trend.monthly) : records(trend.annual);
+  if (points.length < 1) return <p className="empty-insight">At least one uploaded actual period is needed to draw a revenue trend.</p>;
+  const width = 760; const height = 270; const padding = { left: 54, right: 18, top: 22, bottom: 44 }; const values = points.map((point) => Number(point.value)); const max = Math.max(...values, 1); const innerHeight = height - padding.top - padding.bottom; const barWidth = Math.max(8, Math.min(44, (width - padding.left - padding.right) / points.length - 8));
+  const x = (index: number) => padding.left + ((width - padding.left - padding.right) * (index + .5)) / points.length; const y = (value: number) => height - padding.bottom - (value / max) * innerHeight;
+  return <div><div className="chart-title"><strong>{String(trend.label || "Sales")} — uploaded actuals</strong><span>{unit.replace(/_/g, " ")}</span></div><svg className="revenue-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Uploaded actual revenue by period">
+    {[0, .5, 1].map((ratio) => { const value = max * ratio; const position = y(value); return <g key={ratio}><line x1={padding.left} x2={width - padding.right} y1={position} y2={position} className="gridline" /><text x="0" y={position + 4}>{value.toLocaleString(undefined, { maximumFractionDigits: 1 })}</text></g>; })}
+    {points.map((point, index) => <g key={String(point.period)}><rect x={x(index) - barWidth / 2} y={y(Number(point.value))} width={barWidth} height={Math.max(0, height - padding.bottom - y(Number(point.value)))} rx="3" fill="#076b63"><title>{`${String(point.period)}: ${Number(point.value).toLocaleString(undefined, { maximumFractionDigits: 2 })}`}</title></rect><text x={x(index)} y={height - 16} textAnchor="middle">{String(point.period)}</text></g>)}
+  </svg>
+  <div className="revenue-data-table" style={{ marginTop: "1rem", overflowX: "auto" }}>
+    <table className="forecast-table review-table" style={{ width: "100%", fontSize: "0.85rem" }}>
+      <thead>
+        <tr>
+          <th style={{ textAlign: "left" }}>Period</th>
+          <th style={{ textAlign: "right" }}>{String(trend.label || "Sales")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {points.map((point) => (
+          <tr key={String(point.period)}>
+            <th style={{ textAlign: "left" }}>{String(point.period)}</th>
+            <td style={{ textAlign: "right" }}>{Number(point.value).toLocaleString(undefined, { maximumFractionDigits: 1 })}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  </div>;
+}
+
 function MarginChart({ trends }: { trends: Array<Record<string, unknown>> }) {
-  const usable = trends.map((trend, index) => ({ ...trend, values: records(trend.annual).length ? records(trend.annual) : records(trend.monthly), color: ["#076b63", "#ef9d4b", "#143b4a", "#5d7b69", "#a84d45", "#665191"][index % 6] })).filter((trend) => trend.values.length > 1);
-  if (!usable.length) return <p className="empty-insight">At least two forecast periods are needed to draw a margin trend.</p>;
+  const usable = trends.map((trend, index) => ({ ...trend, values: records(trend.monthly).length ? records(trend.monthly) : records(trend.annual), color: ["#076b63", "#ef9d4b", "#143b4a", "#5d7b69", "#a84d45", "#665191"][index % 6] })).filter((trend) => trend.values.length > 0);
+  if (!usable.length) return <p className="empty-insight">At least one uploaded actual period is needed to draw a margin trend.</p>;
   const values = usable.flatMap((trend) => trend.values.map((point) => Number(point.value))).filter(Number.isFinite);
-  const min = Math.min(...values, 0); const max = Math.max(...values, 1); const span = max - min || 1;
+  // Margin values are percentage points. Anchoring the familiar 0–100 range
+  // makes actual margins interpretable, while still preserving negative data.
+  const min = Math.min(...values, 0); const max = Math.max(...values, 100); const span = max - min || 1;
   const width = 760; const height = 270; const padding = { left: 48, right: 18, top: 18, bottom: 42 };
   const periods = usable[0].values.map((point) => String(point.period));
   const x = (index: number) => padding.left + ((width - padding.left - padding.right) * index) / Math.max(periods.length - 1, 1);
   const y = (value: number) => height - padding.bottom - ((value - min) / span) * (height - padding.top - padding.bottom);
-  return <div><div className="chart-legend">{usable.map((trend) => <span key={String(trend.id)}><i style={{ background: String(trend.color) }} />{String(trend.label)}</span>)}</div><svg className="margin-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Margin percentage trend by forecast period">
+  return <div><div className="chart-title"><strong>Margins and contribution — uploaded actuals</strong><span>percentage</span></div><div className="chart-legend">{usable.map((trend) => <span key={String(trend.id)}><i style={{ background: String(trend.color) }} />{String(trend.label)}</span>)}</div><svg className="margin-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Uploaded actual margin percentage trend">
     {[0, .5, 1].map((ratio) => { const value = min + span * ratio; const position = y(value); return <g key={ratio}><line x1={padding.left} x2={width - padding.right} y1={position} y2={position} className="gridline" /><text x="0" y={position + 4}>{value.toFixed(1)}%</text></g>; })}
-    {usable.map((trend) => <g key={String(trend.id)}><polyline fill="none" stroke={String(trend.color)} strokeWidth="3" points={trend.values.map((point, index) => `${x(index)},${y(Number(point.value))}`).join(" ")} />{trend.values.map((point, index) => <circle key={`${String(trend.id)}-${index}`} cx={x(index)} cy={y(Number(point.value))} r="4" fill={String(trend.color)}><title>{`${trend.label}: ${Number(point.value).toFixed(2)}% (${String(point.period)})`}</title></circle>)}</g>)}
+    {usable.map((trend) => <g key={String(trend.id)}><polyline fill="none" stroke={String(trend.color)} strokeWidth="3" points={trend.values.map((point, index) => `${x(index)},${y(Number(point.value))}`).join(" ")} />{trend.values.map((point, index) => <circle key={`${String(trend.id)}-${index}`} cx={x(index)} cy={y(Number(point.value))} r="6" fill={String(trend.color)}><title>{`${trend.label}: ${Number(point.value).toFixed(2)}% (${String(point.period)})`}</title></circle>)}</g>)}
     {periods.map((period, index) => <text key={period} x={x(index)} y={height - 16} textAnchor="middle">{period}</text>)}
-  </svg></div>;
+  </svg>
+  <div className="margin-data-table" style={{ marginTop: "1rem", overflowX: "auto" }}>
+    <table className="forecast-table review-table" style={{ width: "100%", fontSize: "0.85rem" }}>
+      <thead>
+        <tr>
+          <th style={{ textAlign: "left" }}>Metric</th>
+          {periods.map((period) => <th key={period}>{period}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {usable.map((trend) => (
+          <tr key={String(trend.id)}>
+            <th style={{ textAlign: "left" }}>
+              <span style={{ display: "inline-block", width: "8px", height: "8px", background: String(trend.color), marginRight: "6px", borderRadius: "50%" }}></span>
+              {String(trend.label)}
+            </th>
+            {periods.map((period) => {
+              const point = trend.values.find((p) => String(p.period) === period);
+              return <td key={period} style={{ textAlign: "right" }}>{point ? `${Number(point.value).toFixed(2)}%` : "—"}</td>;
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  </div>;
 }
 
 function AiBusinessPlan({ plan, status, running, onGenerate }: { plan: Record<string, unknown> | null; status: AiStatus | null; running: boolean; onGenerate: () => void }) {
   const available = Boolean(status?.available);
   const actionPlan = records(plan?.action_plan); const risks = records(plan?.risk_register); const outlook = records(plan?.three_year_outlook); const strengths = records(plan?.strengths); const flags = records(plan?.red_flags); const targets = records(plan?.targets_to_achieve); const limitations = Array.isArray(plan?.limitations) ? plan.limitations : [];
+  const aiForecast = plan?.ai_financial_forecast as Record<string, unknown> | undefined;
+  const aiForecastPeriods = records(aiForecast?.periods);
+  const sent = plan?.data_transmission as Record<string, unknown> | undefined;
   return <section className="insight-panel ai-plan">
-    <div className="ai-plan-heading"><div><p className="eyebrow">AI business plan</p><h3>Strategy built from your forecast and company context</h3><p className="insight-copy">Gemini receives a compact forecast review and the business fields you entered only after your confirmation. The Excel workbook stays local.</p></div><button className="button primary" disabled={!available || running} onClick={onGenerate}>{running ? "Generating plan…" : plan ? "Regenerate AI plan" : "Generate AI business plan"}</button></div>
+    <div className="ai-plan-heading"><div><p className="eyebrow">AI business plan</p><h3>Strategy built from actuals, forecast and company context</h3><p className="insight-copy">After confirmation, Gemini receives the complete parsed MIS export, actual-data review, all model outputs, and every business field you entered.</p></div><button className="button primary" disabled={!available || running} onClick={onGenerate}>{running ? "Generating plan…" : plan ? "Regenerate AI plan" : "Generate AI business plan"}</button></div>
     {!available && <p className="ai-setup">Gemini is not configured. Start the server with <code>GEMINI_API_KEY</code> to enable the free-tier Gemini 3 Flash plan generator.</p>}
     {plan && <div className="ai-plan-output">
       <p className="ai-disclaimer">Generated by {status?.provider || "Gemini"} {status?.model ? `(${status.model})` : ""}. Validate this planning support against source data before making decisions.</p>
+      {sent && <p className="data-sent-note">Data sent: {Array.isArray(sent.included) ? sent.included.join("; ") : "context recorded"}. {sent.mode === "chunked_complete" ? `Complete source parser exports were processed in ${String(sent.source_chunk_count || "bounded")} request chunk(s).` : "Transmission context recorded."}</p>}
       <div className="narrative-grid"><article><h4>Executive assessment</h4><p>{String(plan.executive_assessment || "")}</p></article><article><h4>Forecast and trajectory</h4><p>{String(plan.forecast_explanation || "")}</p><p>{String(plan.current_trajectory || "")}</p></article></div>
+      <h4>AI financial scenario forecast</h4><p className="insight-copy">{String(aiForecast?.basis || "AI scenario built from uploaded actuals, the existing model forecast, and submitted company/market context. This is not the existing model forecast.")}</p><div className="forecast-table-wrap"><table className="forecast-table ai-forecast-table"><thead><tr><th>Period</th><th>Revenue ({String(aiForecast?.unit || "reporting units").replace(/_/g, " ")})</th><th>Revenue growth</th><th>Gross margin</th><th>EBITDA margin</th><th>Scenario</th><th>Confidence</th></tr></thead><tbody>{aiForecastPeriods.map((item) => <tr key={String(item.period)}><th>{String(item.period)}</th><td>{formatAmount(item.revenue_amount, "")}</td><td>{nullablePercent(item.revenue_growth_percent)}</td><td>{nullablePercent(item.gross_margin_percent)}</td><td>{nullablePercent(item.ebitda_margin_percent)}</td><td>{String(item.scenario)}</td><td>{String(item.confidence)}</td></tr>)}</tbody></table></div>{Array.isArray(aiForecast?.limitations) && aiForecast.limitations.length > 0 && <p className="ai-scenario-note">Scenario limits: {strings(aiForecast.limitations).join(" ")}</p>}
       <h4>Next three years</h4><div className="outlook-grid">{outlook.map((item) => <article key={String(item.period)}><span>{String(item.period)}</span><strong>{String(item.confidence)} confidence</strong><p>{String(item.outlook)}</p><small>Revenue: {String(item.revenue_direction)} · Margin: {String(item.margin_direction)}</small><ul>{strings(item.assumptions).map((assumption) => <li key={assumption}>{assumption}</li>)}</ul></article>)}</div>
       <div className="insight-columns"><PlanList title="Strengths" items={strengths} symbol="✓" /><PlanList title="Red flags" items={flags} symbol="⚠" /></div>
       <h4>Action plan</h4><div className="action-grid">{actionPlan.map((item, index) => <article key={`${String(item.title)}-${index}`}><span>{index + 1}</span><h5>{String(item.title)}</h5><p><b className={`priority ${String(item.priority)}`}>{String(item.priority)}</b> · {String(item.timing)}</p><p>{String(item.description)}</p></article>)}</div>
@@ -317,6 +381,7 @@ function records(value: unknown): Array<Record<string, unknown>> { return Array.
 function strings(value: unknown): string[] { return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []; }
 function formatAmount(value: unknown, unit: unknown) { return typeof value === "number" ? `${value.toLocaleString(undefined, { maximumFractionDigits: 1 })} ${typeof unit === "string" ? unit.replace(/_/g, " ") : ""}`.trim() : "—"; }
 function reviewValue(value: unknown, isPercent: boolean) { return typeof value === "number" ? isPercent ? `${value.toFixed(2)}%` : value.toLocaleString(undefined, { maximumFractionDigits: 1 }) : "—"; }
+function nullablePercent(value: unknown) { return typeof value === "number" ? `${value.toFixed(1)}%` : "—"; }
 function formatChange(change: Record<string, unknown> | undefined) { if (!change?.available || typeof change.value !== "number") return "—"; const sign = change.value > 0 ? "+" : ""; return `${sign}${change.value.toFixed(2)}${change.type === "percentage_points" ? " pp" : "%"} (${String(change.direction)})`; }
 
 function Field({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (value: string) => void; placeholder: string }) { return <label>{label}<input value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} /></label>; }

@@ -28,3 +28,4 @@ website/coverage/
 *.xls
 !parser/template/*.xlsx
 !parser/input/MIS_Filled_Sample.xlsx
+.env
